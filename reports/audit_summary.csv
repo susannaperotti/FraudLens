@@ -1,0 +1,9 @@
+metric,value
+rows,15420.0
+columns,33.0
+fraud_count,923.0
+fraud_rate,0.059857
+null_cells,0.0
+duplicate_rows,0.0
+zero_age_rows,320.0
+distinct_policy_numbers,15420.0

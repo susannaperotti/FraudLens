@@ -1,0 +1,37 @@
+{
+  "phase": 10,
+  "state": "FINAL_TEST_COMPLETE__NO_TUNING_OR_RERUN",
+  "started_at_utc": "2026-11-06T14:44:57+00:00",
+  "model": "svm_linear_calibrated",
+  "model_sha256": "06973cf82c2dd5ac878f1c69d4f0766dcc905fc1b4303e4da31f43b8e4c85f50",
+  "raw_data_sha256": "a9ff2d9b5f2d7beb2d0bc99d7a74010a0a765147c0234cb0d8d0403bf6ace2d6",
+  "test_year": 1996,
+  "top_fraction": 0.05,
+  "completed_at_utc": "2026-11-06T14:44:57+00:00",
+  "metrics": {
+    "model": "svm_linear_calibrated",
+    "trained_on": 1994,
+    "selected_on": 1995,
+    "test_year": 1996,
+    "n_test": 4083,
+    "frauds_test": 213,
+    "prevalence_test": 0.05216752387950037,
+    "review_fraction": 0.05,
+    "review_n": 205,
+    "frauds_top5pct": 0,
+    "precision_top5pct": 0.0,
+    "recall_top5pct": 0.0,
+    "lift_top5pct": 0.0,
+    "average_precision": 0.04488685239227449,
+    "roc_auc": 0.47515376496706335,
+    "brier_score": 0.049704982233912405,
+    "missed_frauds_outside_top5pct": 213,
+    "false_alarms_in_top5pct": 205
+  },
+  "limitations": [
+    "Recorded fraud labels may depend on historical investigation practices.",
+    "The dataset's 1996 aggregate fraud rate was seen in the initial dataset audit; no 1996 outcomes were used for model fit, selection, or threshold tuning.",
+    "All 15 feature availability assumptions remain unverified for production.",
+    "A single fixed 5% selection capacity is not an optimized economic threshold."
+  ]
+}

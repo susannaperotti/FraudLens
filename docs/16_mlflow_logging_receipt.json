@@ -1,0 +1,30 @@
+{
+  "phase": 16,
+  "status": "RETROSPECTIVE_LOGGING_COMPLETE",
+  "experiment": "FraudLens | Frozen retrospective evidence",
+  "tracking_uri": "sqlite:////Users/susannaperotti/Desktop/FraudLens_Starter/mlflow.db",
+  "selected_model": "svm_linear_calibrated",
+  "source_sha256": {
+    "docs/08_model_selection_freeze.json": "6d3b1d8453612a52140b3d4beaef35803d464b097542d4a911b07c64d2d66f55",
+    "docs/09_pretest_integrity.json": "d289e4d16dc083b058edd7521ce100e8ab3eae94767bcb73ebfbd5c013bb8b80",
+    "docs/10_final_test_complete.json": "ea112bb5177cf569b2d46c7a76dba5b260dd6d35775df3f49f5d34a8733fdb52",
+    "models/08_selected_1994_trained_model.joblib": "06973cf82c2dd5ac878f1c69d4f0766dcc905fc1b4303e4da31f43b8e4c85f50",
+    "reports/07_all_models_train_cv_comparison.csv": "2555951784010b7aa840e3821f4ea06dc0fc1f5f9b04e9fe3d390569659b236a",
+    "reports/08_forward_validation_summary.csv": "6ed4702bd1fb88a670c7d711b4b985bab56993b1d48b04a691273c1f02add85d",
+    "reports/10_locked_final_test_metrics.csv": "51dea3e1de5338cded5a54253c27ff0eb9dfb3eadd0805e30b1d0bc204294550",
+    "reports/07_overfit_diagnostics.csv": "f664ce517a536009b396247df52aacef760e9dcf4426d8242aa9a6f6a3bfd7ad",
+    "reports/15_train_only_shap_importance.csv": "377f18a9ca5434c9ba0b80257949d2ee301156b41a34643fc7b01431f9dd4ca7"
+  },
+  "run_ids": {
+    "dummy_prior": "dfa72d819d304cb9bc70b289b656db37",
+    "logreg_balanced": "0d3be8237de645acb6b76670d0ea0ec6",
+    "logreg_standard": "578f521cfa594bb6be9514dc77d2ba58",
+    "stacking_lr_svm_xgb": "ae0d2440a8f24a03b29be213123ba67a",
+    "svm_linear_calibrated": "1ed50ed0b158474aab2d6cb175dbc8fd",
+    "xgboost_regularized": "2ae83aebd8ee4f36adf944f641c264cc",
+    "evidence_and_governance": "724de3c010be401ba69b26ca48fb707f"
+  },
+  "retraining_performed": false,
+  "test_recomputed": false,
+  "remote_upload_performed": false
+}

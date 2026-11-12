@@ -1,0 +1,2 @@
+year,train_rows,positive_labels,positive_rate,positive_rate_CI95_low,positive_rate_CI95_high
+1994,6142,409,0.06659068707261478,0.0606226608603639,0.0731005183539588

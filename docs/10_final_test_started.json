@@ -1,0 +1,10 @@
+{
+  "phase": 10,
+  "state": "FINAL_TEST_STARTED__NO_RERUN",
+  "started_at_utc": "2026-11-06T14:44:57+00:00",
+  "model": "svm_linear_calibrated",
+  "model_sha256": "06973cf82c2dd5ac878f1c69d4f0766dcc905fc1b4303e4da31f43b8e4c85f50",
+  "raw_data_sha256": "a9ff2d9b5f2d7beb2d0bc99d7a74010a0a765147c0234cb0d8d0403bf6ace2d6",
+  "test_year": 1996,
+  "top_fraction": 0.05
+}

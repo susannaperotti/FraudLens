@@ -1,0 +1,23 @@
+{
+  "run_utc": "2026-11-06T14:56:34.053945+00:00",
+  "method": "analytical scenario simulation; no empirical estimates used",
+  "validated_model": "NOT USED. Prior frozen SVM failed 1996 operational gate.",
+  "dataset_access": false,
+  "model_access": false,
+  "frozen_test_access": false,
+  "assumptions": {
+    "claims": 1000,
+    "max_review_fraction": 0.05,
+    "budget_eur": 5000.0,
+    "cost_per_review_eur": 100.0,
+    "prevalence": 0.06,
+    "manual_hit_rate": 0.09,
+    "hypothetical_hit_rate": 0.15,
+    "confirmation_probability": 0.8,
+    "recovery_probability": 0.6,
+    "recoverable_eur_per_confirmed_fraud": 2000.0
+  },
+  "reviews": 50,
+  "break_even_hit_rate_assuming_no_fixed_costs": 0.10416666666666667,
+  "interpretation": "All inputs are adjustable assumptions; no strategy may be deployed based on this simulation."
+}

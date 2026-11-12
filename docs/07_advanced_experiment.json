@@ -1,0 +1,44 @@
+{
+  "phase": 7,
+  "data_sha256": "a9ff2d9b5f2d7beb2d0bc99d7a74010a0a765147c0234cb0d8d0403bf6ace2d6",
+  "train_year": 1994,
+  "validation_year": 1995,
+  "locked_test_year": 1996,
+  "features": [
+    "WeekOfMonth",
+    "DayOfWeek",
+    "Make",
+    "AccidentArea",
+    "DayOfWeekClaimed",
+    "MonthClaimed",
+    "WeekOfMonthClaimed",
+    "VehicleCategory",
+    "VehiclePrice",
+    "Deductible",
+    "Days:Policy-Accident",
+    "Days:Policy-Claim",
+    "AgeOfVehicle",
+    "NumberOfCars",
+    "BasePolicy"
+  ],
+  "outer_cv_folds": 5,
+  "inner_stacking_folds": 3,
+  "seed": 42,
+  "fixed_review_fraction": 0.05,
+  "training_only": true,
+  "model_settings": {
+    "svm": "LinearSVC C=0.3 class_weight=balanced, sigmoid-calibrated with inner 3-fold CV",
+    "xgboost": "140 trees depth=3 lr=.05 colsample=.9 subsample=.9 lambda=3 min_child_weight=4",
+    "stacking": "Logistic + SVM + XGB, meta Logistic Regression, 3-fold inner CV"
+  },
+  "caveats": [
+    "This is research, not a validated operational system.",
+    "No feature time-of-availability has been confirmed by an official data dictionary.",
+    "5-fold shuffled CV within 1994 is NOT a substitute for out-of-time 1995 evaluation.",
+    "Comparing many models on the same folds may favor noise; 1995 must be used sparingly.",
+    "Top 5% metric compares OOF scores produced by five different fitted models; no threshold is optimized.",
+    "Accuracy and a 0.5 threshold alone are not suitable for this imbalanced task.",
+    "Stacked base estimators each include preprocessing within their inner CV folds.",
+    "Year 1996 remains locked for ONE final test after all model choices are frozen."
+  ]
+}

@@ -1,0 +1,6 @@
+check,training_records,result,interpretation
+PolicyType coverage component matches BasePolicy,6142,1.0,Coverage duplicated if match=1.0; not independent information
+PolicyType vehicle component matches VehicleCategory,6142,0.6870726147834582,Disagreement needs documentation; no automatic recoding or assumed corruption
+Training rows with vehicle-component disagreement,6142,1922.0,Audit definition/provenance of PolicyType and VehicleCategory
+"Distinct (VehicleCategory, BasePolicy) combinations",6142,8.0,Use separate feature-set experiments without mixing interpretations
+Age=0 and AgeOfPolicyHolder='16 to 17',6142,155.0,Possible special coding; sensitive age features excluded from baseline

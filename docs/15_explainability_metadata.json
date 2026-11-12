@@ -1,0 +1,16 @@
+{
+  "phase": 15,
+  "status": "EXPLORATORY_SHAP_ON_FROZEN_MODEL_TRAIN_1994_ONLY",
+  "model_sha256": "06973cf82c2dd5ac878f1c69d4f0766dcc905fc1b4303e4da31f43b8e4c85f50",
+  "train_year": 1994,
+  "background_n": 25,
+  "explained_n": 16,
+  "nsamples": 96,
+  "approximation_error_max": 0.0,
+  "feature_count": 15,
+  "prediction_target": "class Yes probability",
+  "model_retrained": false,
+  "test_1996_used": false,
+  "deployment_approved": false,
+  "shap_version": "0.54.1"
+}

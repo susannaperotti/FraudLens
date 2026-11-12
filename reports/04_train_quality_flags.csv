@@ -1,0 +1,4 @@
+check,train_count
+Age_equals_zero,155
+DayOfWeekClaimed_encoded_zero,1
+MonthClaimed_encoded_zero,1

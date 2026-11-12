@@ -1,0 +1,33 @@
+feature,proposed_status,rationale_or_evidence_needed,timing_evidence,research_core,research_sensitivity,production_approved
+Month,PROVISIONAL,Accident month; confirm it is present on first claim notice.,NOT_AVAILABLE,False,True,False
+WeekOfMonth,PROVISIONAL,Accident week; first-notice metadata assumed.,NOT_AVAILABLE,True,False,False
+DayOfWeek,PROVISIONAL,Accident day of week; first-notice metadata assumed.,NOT_AVAILABLE,True,False,False
+Make,PROVISIONAL,Vehicle make should be recorded in policy/claim information.,NOT_AVAILABLE,True,False,False
+AccidentArea,PROVISIONAL,Accident area may be self-reported on initial claim.,NOT_AVAILABLE,True,False,False
+DayOfWeekClaimed,PROVISIONAL,Claim receipt weekday; investigate category '0' (one record).,NOT_AVAILABLE,True,False,False
+MonthClaimed,PROVISIONAL,Claim receipt month; investigate category '0' (one record).,NOT_AVAILABLE,True,False,False
+WeekOfMonthClaimed,PROVISIONAL,Claim receipt week; confirm timestamp meaning.,NOT_AVAILABLE,True,False,False
+Sex,SENSITIVE_REVIEW,"Demographic feature; review fairness, legal context and necessity before use.",NOT_AVAILABLE,False,False,False
+MaritalStatus,SENSITIVE_REVIEW,Personal characteristic; consider excluding from scoring and using for audit.,NOT_AVAILABLE,False,False,False
+Age,SENSITIVE_REVIEW,Age=0 coincides with 16–17 age band; review coding and fairness.,NOT_AVAILABLE,False,False,False
+Fault,QUARANTINE,Fault determination may only be final after assessment/investigation.,NOT_AVAILABLE,False,False,False
+PolicyType,PROVISIONAL,Existing insurance policy type; confirm effective date.,NOT_AVAILABLE,False,True,False
+VehicleCategory,PROVISIONAL,Existing vehicle category; confirm available at policy enrollment.,NOT_AVAILABLE,True,False,False
+VehiclePrice,PROVISIONAL,Vehicle value band; verify appraisal is not post-investigation.,NOT_AVAILABLE,True,False,False
+PolicyNumber,EXCLUDE,Unique/sequential identifier; risk of memorization and temporal shortcut.,NOT_AVAILABLE,False,False,False
+RepNumber,QUARANTINE,Assigned representative may be downstream of fraud-triage workflow.,NOT_AVAILABLE,False,False,False
+Deductible,PROVISIONAL,Policy deductible should precede claim; confirm validity at claim date.,NOT_AVAILABLE,True,False,False
+DriverRating,QUARANTINE,Meaning/timestamp unknown; possibly updated after claim.,NOT_AVAILABLE,False,False,False
+Days:Policy-Accident,PROVISIONAL,Derivable from policy start and accident date at first notice.,NOT_AVAILABLE,True,False,False
+Days:Policy-Claim,PROVISIONAL,Derivable from policy start and claim receipt date.,NOT_AVAILABLE,True,False,False
+PastNumberOfClaims,QUARANTINE,"Must be calculated as of claim date, not full future history.",NOT_AVAILABLE,False,False,False
+AgeOfVehicle,PROVISIONAL,Vehicle age plausibly known from pre-claim records.,NOT_AVAILABLE,True,False,False
+AgeOfPolicyHolder,SENSITIVE_REVIEW,Age band; coding anomaly and fairness concerns.,NOT_AVAILABLE,False,False,False
+PoliceReportFiled,QUARANTINE,A police report may be added or verified during the investigation.,NOT_AVAILABLE,False,False,False
+WitnessPresent,QUARANTINE,Witness evidence could be discovered after initial claim submission.,NOT_AVAILABLE,False,False,False
+AgentType,PROVISIONAL,Agent type likely fixed by policy's sales/handling channel.,NOT_AVAILABLE,False,True,False
+NumberOfSuppliments,QUARANTINE,Supplemental claim documents may accumulate AFTER filing.,NOT_AVAILABLE,False,False,False
+AddressChange-Claim,QUARANTINE,Timing definition unclear; may include future address changes.,NOT_AVAILABLE,False,False,False
+NumberOfCars,PROVISIONAL,Number insured vehicles may exist in policy record; check date.,NOT_AVAILABLE,True,False,False
+Year,EXCLUDE_PREDICTOR,Reserve for time-based splitting/drift checks; avoid calendar shortcut.,NOT_AVAILABLE,False,False,False
+BasePolicy,PROVISIONAL,Policy coverage base should be recorded before claim.,NOT_AVAILABLE,True,False,False

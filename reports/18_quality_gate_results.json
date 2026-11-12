@@ -1,0 +1,25 @@
+{
+  "phase": 18,
+  "status": "QUALITY_GATE_PASSED__RESEARCH_ONLY",
+  "timestamp_utc": "2026-11-06T16:36:44+00:00",
+  "checks_total": 9,
+  "checks_passed": 9,
+  "frozen_artifacts_unchanged": true,
+  "model_status": "NOT_DEPLOYABLE",
+  "dataset_access": "No raw dataset rows or row-level predictions read",
+  "training_or_test_rerun": false,
+  "protected_frozen_sha256": {
+    "models/08_selected_1994_trained_model.joblib": "06973cf82c2dd5ac878f1c69d4f0766dcc905fc1b4303e4da31f43b8e4c85f50",
+    "docs/08_model_selection_freeze.json": "6d3b1d8453612a52140b3d4beaef35803d464b097542d4a911b07c64d2d66f55",
+    "docs/09_pretest_integrity.json": "d289e4d16dc083b058edd7521ce100e8ab3eae94767bcb73ebfbd5c013bb8b80",
+    "docs/10_final_test_complete.json": "ea112bb5177cf569b2d46c7a76dba5b260dd6d35775df3f49f5d34a8733fdb52",
+    "docs/16_mlflow_logging_receipt.json": "dc1dfb2bc695ff73b32c4baa7a0cbbca9b245470e4ecbc74328aeb6f49b549ed",
+    "docs/15_explainability_metadata.json": "553ff36fa9b79622f71d2aad8bbbf0bc95b1cefedc4301a7ff4a8c4a99c76809",
+    "docs/05_research_feature_sets.json": "cd0dd522b880667480830fb781a9f701db341654317c6324cb7782953b7ed661",
+    "docs/03_feature_timing_decisions.csv": "5ccf98352b2f55290598e12e84101ca2647c76705eed6c5d9261ae0b8defb21b",
+    "reports/07_all_models_train_cv_comparison.csv": "2555951784010b7aa840e3821f4ea06dc0fc1f5f9b04e9fe3d390569659b236a",
+    "reports/08_forward_validation_summary.csv": "6ed4702bd1fb88a670c7d711b4b985bab56993b1d48b04a691273c1f02add85d",
+    "reports/10_locked_final_test_metrics.csv": "51dea3e1de5338cded5a54253c27ff0eb9dfb3eadd0805e30b1d0bc204294550",
+    "reports/15_train_only_shap_importance.csv": "377f18a9ca5434c9ba0b80257949d2ee301156b41a34643fc7b01431f9dd4ca7"
+  }
+}

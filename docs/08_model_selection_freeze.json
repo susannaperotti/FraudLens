@@ -1,0 +1,47 @@
+{
+  "phase": 8,
+  "state": "MODEL_SELECTED_ON_1995_ONCE__1996_TEST_LOCKED",
+  "model_name": "svm_linear_calibrated",
+  "data_sha256": "a9ff2d9b5f2d7beb2d0bc99d7a74010a0a765147c0234cb0d8d0403bf6ace2d6",
+  "year_split": {
+    "train": 1994,
+    "validation": 1995,
+    "locked_test": 1996
+  },
+  "training_rows": 6142,
+  "validation_rows": 5195,
+  "feature_set": "core_early_claim_research",
+  "features": [
+    "WeekOfMonth",
+    "DayOfWeek",
+    "Make",
+    "AccidentArea",
+    "DayOfWeekClaimed",
+    "MonthClaimed",
+    "WeekOfMonthClaimed",
+    "VehicleCategory",
+    "VehiclePrice",
+    "Deductible",
+    "Days:Policy-Accident",
+    "Days:Policy-Claim",
+    "AgeOfVehicle",
+    "NumberOfCars",
+    "BasePolicy"
+  ],
+  "selection_rule": "Highest fraud count among top ceil(5%) 1995 validation scores; ties: highest AP, then lowest Brier",
+  "review_capacity_fraction": 0.05,
+  "model_fitted_on": "1994 ONLY, no 1995 fit or refit",
+  "validation_labels_role": "1995 model comparison and selection only",
+  "test_labels_role": "1996 UNTOUCHED; ONE independent final test later",
+  "serialized_model": "models/08_selected_1994_trained_model.joblib",
+  "feature_timing_status": "PROVISIONAL__NOT_PRODUCTION_APPROVED",
+  "cautions": [
+    "Detected/recorded fraud may be biased by investigation policies.",
+    "Year is only a temporal proxy; full event timestamps not available.",
+    "Comparing 6 candidates on 1995 introduces model selection optimism; use locked 1996 once.",
+    "1995 validation labels MUST NOT be used to fit or recalibrate this frozen model.",
+    "Preprocessing belongs to the pipeline, fitted on 1994 only.",
+    "Do not optimize the 5% capacity after viewing validation outcomes.",
+    "Deployment requires proof of availability of the 15 provisional features."
+  ]
+}

@@ -1,0 +1,33 @@
+feature,initial_status,reason_or_verification,known_at_scoring_time,decision
+Month,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+WeekOfMonth,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+DayOfWeek,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+Make,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+AccidentArea,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+DayOfWeekClaimed,REVIEW_MEDIUM,Claim date known at submission; check sentinel categories,TO_VERIFY,PENDING
+MonthClaimed,REVIEW_MEDIUM,Claim date known at submission; check sentinel categories,TO_VERIFY,PENDING
+WeekOfMonthClaimed,REVIEW_MEDIUM,Claim date known at submission; check sentinel categories,TO_VERIFY,PENDING
+Sex,REVIEW_SENSITIVE,"Sensitive attribute; prefer subgroup fairness assessment, not model input unless justified",TO_VERIFY,PENDING
+MaritalStatus,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+Age,REVIEW_SENSITIVE,Age contains zero-coded values; assess fairness and legal appropriateness,TO_VERIFY,PENDING
+Fault,REVIEW_HIGH,Fault attribution may only be confirmed after an assessment,TO_VERIFY,PENDING
+PolicyType,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+VehicleCategory,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+VehiclePrice,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+PolicyNumber,EXCLUDE,"Unique policy identifier, likely non-generalizable; verify if sequentially assigned",TO_VERIFY,PENDING
+RepNumber,REVIEW_MEDIUM,Handler identifier may encode workflow or label-investigation practices,TO_VERIFY,PENDING
+Deductible,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+DriverRating,REVIEW_MEDIUM,Confirm whether rating pre-existed the claim,TO_VERIFY,PENDING
+Days:Policy-Accident,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+Days:Policy-Claim,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+PastNumberOfClaims,REVIEW_MEDIUM,Ensure history excludes claims recorded after the target claim,TO_VERIFY,PENDING
+AgeOfVehicle,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+AgeOfPolicyHolder,REVIEW_SENSITIVE,Age group; assess fairness and coded missing values,TO_VERIFY,PENDING
+PoliceReportFiled,REVIEW_HIGH,Could be reported at claim submission or updated later,TO_VERIFY,PENDING
+WitnessPresent,REVIEW_MEDIUM,"May be known at submission, but could be established later",TO_VERIFY,PENDING
+AgentType,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+NumberOfSuppliments,REVIEW_HIGH,"Supplements may arise during claim investigation, after the scoring decision",TO_VERIFY,PENDING
+AddressChange-Claim,REVIEW_MEDIUM,Clarify measurement timing and coding,TO_VERIFY,PENDING
+NumberOfCars,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING
+Year,REVIEW_MEDIUM,May be useful for time split but not necessarily a stable predictive feature,TO_VERIFY,PENDING
+BasePolicy,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING

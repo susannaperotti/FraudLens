@@ -1,0 +1,2 @@
+model,trained_on,selected_on,test_year,n_test,frauds_test,prevalence_test,review_fraction,review_n,frauds_top5pct,precision_top5pct,recall_top5pct,lift_top5pct,average_precision,roc_auc,brier_score,missed_frauds_outside_top5pct,false_alarms_in_top5pct
+svm_linear_calibrated,1994,1995,1996,4083,213,0.05216752387950037,0.05,205,0,0.0,0.0,0.0,0.04488685239227449,0.47515376496706335,0.049704982233912405,213,205

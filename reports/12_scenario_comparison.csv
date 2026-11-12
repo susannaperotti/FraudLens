@@ -1,0 +1,4 @@
+strategy,evidence_type,reviews,expected_fraud_cases_selected,expected_fraud_cases_confirmed,expected_recoveries_eur,investigation_spend_eur,expected_net_value_eur,selected_fraud_rate_assumed,expected_recall_fraction
+random_selection,"HYPOTHETICAL, NOT VALIDATED",50,3.0,2.4000000000000004,2880.0000000000005,5000.0,-2119.9999999999995,0.06,0.05
+manual_triage_hypothesis,"HYPOTHETICAL, NOT VALIDATED",50,4.5,3.6,4320.0,5000.0,-680.0,0.09,0.075
+hypothetical_prioritization_NOT_FraudLens_SVM,"HYPOTHETICAL, NOT VALIDATED",50,7.5,6.0,7199.999999999999,5000.0,2199.999999999999,0.15,0.125

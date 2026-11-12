@@ -1,0 +1,33 @@
+feature,initial_status,reason_or_verification,known_at_scoring_time,decision,data_type,unique_values,null_values,most_common_value,most_common_share
+Month,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,12,0,Jan,0.0915
+WeekOfMonth,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,int64,5,0,3,0.2361
+DayOfWeek,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,7,0,Monday,0.1696
+Make,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,19,0,Pontiac,0.2488
+AccidentArea,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,2,0,Urban,0.8964
+DayOfWeekClaimed,REVIEW_MEDIUM,Claim date known at submission; check sentinel categories,TO_VERIFY,PENDING,object,8,0,Monday,0.2436
+MonthClaimed,REVIEW_MEDIUM,Claim date known at submission; check sentinel categories,TO_VERIFY,PENDING,object,13,0,Jan,0.0938
+WeekOfMonthClaimed,REVIEW_MEDIUM,Claim date known at submission; check sentinel categories,TO_VERIFY,PENDING,int64,5,0,2,0.2412
+Sex,REVIEW_SENSITIVE,"Sensitive attribute; prefer subgroup fairness assessment, not model input unless justified",TO_VERIFY,PENDING,object,2,0,Male,0.8431
+MaritalStatus,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,4,0,Married,0.689
+Age,REVIEW_SENSITIVE,Age contains zero-coded values; assess fairness and legal appropriateness,TO_VERIFY,PENDING,int64,66,0,30,0.0387
+Fault,REVIEW_HIGH,Fault attribution may only be confirmed after an assessment,TO_VERIFY,PENDING,object,2,0,Policy Holder,0.7283
+PolicyType,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,9,0,Sedan - Collision,0.3621
+VehicleCategory,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,3,0,Sedan,0.6272
+VehiclePrice,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,6,0,"20,000 to 29,000",0.5239
+PolicyNumber,EXCLUDE,"Unique policy identifier, likely non-generalizable; verify if sequentially assigned",TO_VERIFY,PENDING,int64,15420,0,1,0.0001
+RepNumber,REVIEW_MEDIUM,Handler identifier may encode workflow or label-investigation practices,TO_VERIFY,PENDING,int64,16,0,7,0.0693
+Deductible,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,int64,4,0,400,0.9623
+DriverRating,REVIEW_MEDIUM,Confirm whether rating pre-existed the claim,TO_VERIFY,PENDING,int64,4,0,1,0.2558
+Days:Policy-Accident,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,5,0,more than 30,0.9888
+Days:Policy-Claim,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,4,0,more than 30,0.9949
+PastNumberOfClaims,REVIEW_MEDIUM,Ensure history excludes claims recorded after the target claim,TO_VERIFY,PENDING,object,4,0,2 to 4,0.3557
+AgeOfVehicle,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,8,0,7 years,0.3766
+AgeOfPolicyHolder,REVIEW_SENSITIVE,Age group; assess fairness and coded missing values,TO_VERIFY,PENDING,object,9,0,31 to 35,0.3627
+PoliceReportFiled,REVIEW_HIGH,Could be reported at claim submission or updated later,TO_VERIFY,PENDING,object,2,0,No,0.9722
+WitnessPresent,REVIEW_MEDIUM,"May be known at submission, but could be established later",TO_VERIFY,PENDING,object,2,0,No,0.9944
+AgentType,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,2,0,External,0.9844
+NumberOfSuppliments,REVIEW_HIGH,"Supplements may arise during claim investigation, after the scoring decision",TO_VERIFY,PENDING,object,4,0,none,0.457
+AddressChange-Claim,REVIEW_MEDIUM,Clarify measurement timing and coding,TO_VERIFY,PENDING,object,5,0,no change,0.9289
+NumberOfCars,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,5,0,1 vehicle,0.9284
+Year,REVIEW_MEDIUM,May be useful for time split but not necessarily a stable predictive feature,TO_VERIFY,PENDING,int64,3,0,1994,0.3983
+BasePolicy,REVIEW,Confirm recorded before or at claim submission,TO_VERIFY,PENDING,object,3,0,Collision,0.3866

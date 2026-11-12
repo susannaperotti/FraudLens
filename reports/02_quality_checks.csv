@@ -1,0 +1,8 @@
+check,count,action
+Age equals zero,320,Investigate encoding; do not automatically impute
+AgeOfPolicyHolder is 16 to 17,320,Compare with Age=0
+Age=0 AND age band 16 to 17,320,"Exact co-occurrence is a coding clue, not proof of meaning"
+DayOfWeekClaimed is 0,1,"Treat as suspicious category, investigate"
+MonthClaimed is 0,1,"Treat as suspicious category, investigate"
+Both claim day and month are 0,1,Check same anomalous record
+Unique PolicyNumber,15420,Exclude raw identifier from prediction

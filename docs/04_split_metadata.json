@@ -1,0 +1,12 @@
+{
+  "raw_csv_sha256": "a9ff2d9b5f2d7beb2d0bc99d7a74010a0a765147c0234cb0d8d0403bf6ace2d6",
+  "split_column": "Year",
+  "year_semantics_verified": false,
+  "train_year": 1994,
+  "validation_year": 1995,
+  "locked_test_year": 1996,
+  "train_only_target_EDA": true,
+  "target": "FraudFound",
+  "feature_approvals": "NONE",
+  "warning": "Year is a proxy; exact first-notice timestamps not available. Results describe detected fraud labels, not proven all fraud."
+}
