@@ -23,7 +23,34 @@ unchanged. Average Precision evaluates the ranking without applying a threshold.
 Differences are computed before rounding. The original fold and pooled AP values
 match the saved results. At four decimals both pooled values are 0.0950.
 The preprocessing correction had a negligible effect on ranking in this cohort.
-Average Precision alone cannot establish the effect on probability calibration.
+
+## Probability calibration
+
+The Brier score measures the mean squared error of predicted probabilities.
+Lower values are better. Both recipes are evaluated on the same out-of-fold
+claims, with a constant 1994 fraud-rate reference of 0.062156367.
+
+| Fold | Original Brier | Isolated preprocessing Brier | Difference |
+|---|---:|---:|---:|
+| 1 | 0.061894333 | 0.061894345 | +0.000000012 |
+| 2 | 0.061974725 | 0.061974729 | +0.000000004 |
+| 3 | 0.061459938 | 0.061459955 | +0.000000017 |
+| 4 | 0.062387828 | 0.062387838 | +0.000000010 |
+| 5 | 0.062282858 | 0.062282858 | −0.000000001 |
+| Pooled out-of-fold | 0.061999915 | 0.061999924 | +0.000000008 |
+
+Differences are computed before rounding. The constant reference uses the
+observed 1994 prevalence as a descriptive benchmark. The Brier difference is
+negligible. For the reliability diagram, both recipes use the same five score
+intervals, defined by quintiles of their combined out-of-fold scores. Each point
+compares the bin's mean score with its observed fraud rate.
+
+![Reliability diagram for the original and fold-isolated SVM recipes](../reports/figures/23_calibration_reliability.png)
+
+The curves nearly overlap. In the original recipe, the lowest bin averaged a
+6.21% predicted probability versus 4.15% observed fraud. The highest averaged
+7.20% versus 10.91% observed. The correction isolates the inner preprocessing
+but leaves this compression of the scores visible in the 1994 results.
 
 ## Accident month
 
@@ -46,6 +73,7 @@ uv run --locked python scripts/23_calibration_comparison.py
 ```
 
 The script verifies the original CSV fingerprint and compares reproduced
-baseline AP with the saved 1994 results. It uses only 1994 rows for fitting and
-evaluation. No model or predictions are saved. The 1995 validation and 1996
+baseline AP and Brier scores with the saved 1994 results. It uses only 1994
+rows for fitting and evaluation, prints the metrics and bin counts, and writes
+the reliability diagram. No model or predictions are saved. The 1995 validation and 1996
 holdout are outside the experiment.
