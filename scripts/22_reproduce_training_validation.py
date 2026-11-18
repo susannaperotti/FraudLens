@@ -68,19 +68,20 @@ def main():
     train, validation = load_cohorts(forward.RAW)
     if (len(train), len(validation)) != (freeze["training_rows"], freeze["validation_rows"]):
         raise ValueError("Unexpected cohort sizes")
-    if any(not frame["FraudFound"].isin(["Yes", "No"]).all() for frame in (train, validation)):
-        raise ValueError("Unexpected 1994/1995 target encoding")
+    if not train["FraudFound"].isin(["Yes", "No"]).all():
+        raise ValueError("Unexpected 1994 target encoding")
     X_train, X_validation = train[features], validation[features]
     y_train = train["FraudFound"].eq("Yes").to_numpy(dtype=int)
-    y_validation = validation["FraudFound"].eq("Yes").to_numpy(dtype=int)
     fingerprint = [
         column for column in train if column not in {"PolicyNumber", "Year", "FraudFound"}
     ]
     overlap_fields = (["PolicyNumber"], fingerprint, features)
     print("Overlap counts (policy IDs, record fingerprints, model-input signatures)")
-    print("1994 vs 1995:", [overlap(train, validation, columns)
-                            for columns in overlap_fields])
-    print(f"Fraud rate 1994: {y_train.mean():.6f}; 1995: {y_validation.mean():.6f}")
+    temporal_overlap = [overlap(train, validation, columns) for columns in overlap_fields]
+    if any(temporal_overlap[:2]):
+        raise ValueError("Policy ID or exact record shared across 1994 and 1995")
+    print("1994 vs 1995:", temporal_overlap)
+    print(f"Fraud rate 1994: {y_train.mean():.6f}")
 
     frozen_cv = pd.read_csv(ROOT / "reports/07_advanced_cv_folds.csv")
     frozen_cv = frozen_cv.loc[frozen_cv.model.eq(selected)].set_index("fold")
@@ -88,10 +89,14 @@ def main():
         n_splits=advanced.FOLDS, shuffle=True, random_state=advanced.SEED
     )
     svm = advanced.make_models(X_train)[selected]
-    out_of_fold = np.empty(len(train))
+    out_of_fold = np.full(len(train), np.nan)
     fold_ap = []
     inner_cv = StratifiedKFold(n_splits=svm.named_steps["classifier"].cv)
     for index, (fit, holdout) in enumerate(outer_cv.split(X_train, y_train), start=1):
+        counts = [overlap(train.iloc[fit], train.iloc[holdout], columns)
+                  for columns in overlap_fields]
+        if any(counts[:2]) or not np.isnan(out_of_fold[holdout]).all():
+            raise ValueError(f"Overlapping records or repeated holdout rows in fold {index}")
         pipeline = clone(svm).fit(X_train.iloc[fit], y_train[fit])
         fit_ap = average_precision_score(
             y_train[fit], pipeline.predict_proba(X_train.iloc[fit])[:, 1]
@@ -103,8 +108,6 @@ def main():
             frozen_cv.loc[index], ("fit_average_precision", "cv_average_precision"),
         )
         fold_ap.append((fit_ap, cv_ap))
-        counts = [overlap(train.iloc[fit], train.iloc[holdout], columns)
-                  for columns in overlap_fields]
         print(f"Fold {index}: AP fit={fit_ap:.6f}, CV={cv_ap:.6f}; "
               f"fraud rates fit={y_train[fit].mean():.6f}, CV={y_train[holdout].mean():.6f}; "
               f"overlap={counts}")
@@ -113,11 +116,17 @@ def main():
              for columns in overlap_fields]
             for inner_fit, inner_holdout in inner_cv.split(X_train.iloc[fit], y_train[fit])
         ]
+        if any(any(counts[:2]) for counts in inner_counts):
+            raise ValueError(f"Shared policy ID or exact record in calibration for fold {index}")
         print(f"  Internal calibration overlap by split: {inner_counts}")
     final_inner_counts = [
         [overlap(train.iloc[fit], train.iloc[holdout], columns) for columns in overlap_fields]
         for fit, holdout in inner_cv.split(X_train, y_train)
     ]
+    if any(any(counts[:2]) for counts in final_inner_counts):
+        raise ValueError("Shared policy ID or exact record in full 1994 calibration")
+    if not np.isfinite(out_of_fold).all():
+        raise ValueError("Missing or non-finite 1994 out-of-fold scores")
     print("Full 1994 calibration overlap by split:", final_inner_counts)
     print("Fold AP means (fit, CV):", np.mean(fold_ap, axis=0))
     print("Fold AP sample SD (fit, CV):", np.std(fold_ap, axis=0, ddof=1))
@@ -132,15 +141,23 @@ def main():
     candidates = forward.candidates(X_train)
     if set(candidates) != set(summary.index):
         raise ValueError("Candidate list differs from frozen summary")
+    predictions = {}
     for name, pipeline in candidates.items():
         pipeline.fit(X_train, y_train)
-        metrics = forward.metrics(y_validation, pipeline.predict_proba(X_validation)[:, 1], name)
-        assert_metrics(metrics, summary.loc[name], tuple(metrics))
-        print(f"{name}: 1995 AP={metrics['average_precision']:.6f}, "
-              f"frauds at top 5%={metrics['frauds_top5pct']}")
+        predictions[name] = pipeline.predict_proba(X_validation)[:, 1]
         if name == selected:
             fit_ap = average_precision_score(y_train, pipeline.predict_proba(X_train)[:, 1])
             print(f"Selected recipe: full 1994 in-sample AP={fit_ap:.6f}")
+
+    if not validation["FraudFound"].isin(["Yes", "No"]).all():
+        raise ValueError("Unexpected 1995 target encoding")
+    y_validation = validation["FraudFound"].eq("Yes").to_numpy(dtype=int)
+    print(f"Fraud rate 1995: {y_validation.mean():.6f}")
+    for name, scores in predictions.items():
+        metrics = forward.metrics(y_validation, scores, name)
+        assert_metrics(metrics, summary.loc[name], tuple(metrics))
+        print(f"{name}: 1995 AP={metrics['average_precision']:.6f}, "
+              f"frauds at top 5%={metrics['frauds_top5pct']}")
     print("Frozen CV and 1995 summary match. No artifacts written.")
 
 

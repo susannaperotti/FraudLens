@@ -5,6 +5,20 @@
 
 **Status: Research prototype — NOT DEPLOYABLE**
 
+### Course deliverables
+
+| Requirement | Evidence |
+|---|---|
+| Describe the data, class imbalance and statistical uncertainty | [Training distributions and Wilson intervals](reports/04_train_fraud_by_month.csv) and [hypothesis tests](reports/04_train_feature_tests.csv) |
+| Compare logistic regression, SVM, XGBoost and stacking under a common protocol | [1995 forward-validation results](reports/08_forward_validation_summary.csv) and [paired bootstrap comparison](docs/20_validation_diagnostics.md) |
+| Use scikit-learn pipelines and make experiments reviewable | [CSV-to-results instructions](#9-installation-and-execution), [pipeline audit](docs/22_pipeline_audit.md) and [retrospective MLflow record](docs/16_mlflow_tracking_methodology.md) |
+| Justify calibration, weak subgroups and the review rule | [1994 calibration comparison](docs/23_calibration_comparison.md), [1995 subgroup results](reports/20_validation_slices.csv) and [locked top-5% protocol](docs/09_final_test_protocol.md) |
+| Explain and expose the selected pipeline | [Training-only SHAP analysis](docs/15_explainability_methodology.md) and [FastAPI demo](#9-installation-and-execution) |
+
+The [locked 1996 test](docs/10_final_test_report.md) found zero recorded frauds
+among the 205 highest-ranked claims. That result supports the decision to
+keep FraudLens **NOT DEPLOYABLE**.
+
 ### 1. Project Overview
 
 FraudLens investigates whether machine learning can help insurance companies prioritize potentially fraudulent claims under limited investigation budgets.

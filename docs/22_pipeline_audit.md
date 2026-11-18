@@ -99,3 +99,30 @@ It compares numerical metrics to the frozen tables with absolute tolerance
 `1e-7` for floating-point variation. Review counts are integers so any
 difference of one or more still fails. This reproduces the metrics rather than
 recreating the signed-off model file that the separate FastAPI demo loads.
+
+## Protocol for a future model
+
+A new score requires a new, independent temporal holdout. The 1994 and 1995
+results informed earlier decisions and the 1996 results have already been
+observed. A replay of those results provides a reproducibility check.
+
+1. Define the scoring time as first notice of loss. For each candidate field,
+   record its source, definition, timestamp, revision history and whether a
+   later investigation can update it. Use the value available at scoring time
+   and exclude fields whose availability cannot be established.
+2. Define the exposure and outcome windows, the model-selection metric and
+   review budget before evaluating candidates. Allow enough time for fraud
+   labels to mature. Keep records for the same claim or linked group together
+   across splits, and use chronological boundaries if event timestamps exist.
+3. Put imputation, encoding and any data-driven feature selection inside the
+   estimator fitted on the relevant training split. When calibrating an SVM,
+   put that estimator and preprocessing inside the calibration wrapper. Choose
+   features, model settings and review policy on development data.
+4. Freeze the inputs, code and decision rule before evaluating once on a new
+   holdout. Report AP with the fraud prevalence, calibration, detected frauds
+   at the fixed review capacity, uncertainty and subgroup denominators.
+
+The historical reproduction stops if the same policy ID or exact record appears
+across the partitions it checks. It generates all six candidates' 1995 scores
+before constructing the 1995 target vector for evaluation. Matching model-input
+signatures remain a diagnostic because different cases can share those values.
