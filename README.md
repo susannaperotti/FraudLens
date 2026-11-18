@@ -60,6 +60,11 @@ The model is NOT DEPLOYABLE.
 
 This finding highlights the importance of temporal validation, independent testing and responsible model governance.
 
+The [1995 validation diagnostics](docs/20_validation_diagnostics.md) report paired
+bootstrap intervals, score-bin calibration and subgroup performance at the
+fixed 5% budget. The 1995 difference of five frauds between the SVM and XGBoost
+was uncertain (paired 95% interval for XGBoost minus SVM: −20 to +5 frauds).
+
 ### 6. Explainability and MLflow
 
 FraudLens includes exploratory model-agnostic SHAP analysis using 16 training-period observations and 25 reference observations.
@@ -97,9 +102,22 @@ The dashboard presents aggregate evidence and does not score new insurance claim
 
 ### 9. Installation and Execution
 
-Install dependencies from the project root:
+From the project root, use Python 3.13 and the locked environment. In the
+Session 1 HTML, open **The mutualised project** and click **Download
+carclaims.csv**. Save the unchanged file to `data/raw/carclaims.csv`. On a Mac,
+if the file is in Downloads:
 
-    uv sync
+    mkdir -p data/raw
+    cp ~/Downloads/carclaims.csv data/raw/carclaims.csv
+    uv sync --locked --python 3.13
+    uv run --locked python scripts/22_reproduce_training_validation.py
+
+The script compares the five SVM CV folds and six forward-validation candidates
+with the committed metrics. It uses 1994 for fitting and 1995 for validation.
+Temporary models live in memory. The script does not need private prediction
+files, the serialized model or the 1996 test results. See the
+[pipeline audit](docs/22_pipeline_audit.md) for leakage findings, duplicate
+checks, first-notice availability and Average Precision by fold.
 
 Check the integrated dashboard:
 
@@ -112,6 +130,28 @@ Start the dashboard:
 Open http://127.0.0.1:8002 in your browser.
 
 Stop the server using Control+C.
+
+For the separate FastAPI inference demo, place the original frozen model from
+an authorized handoff at `models/08_selected_1994_trained_model.joblib` and run:
+
+    uv run python scripts/21_inference_demo.py
+
+Open `http://127.0.0.1:8003/docs` to try the two routes:
+
+- `POST /demo/predict` scores the built-in synthetic example.
+- `POST /demo/score` accepts a synthetic claim with all 15 fields. In Swagger
+  UI, select **Try it out**, use or edit the example JSON and click **Execute**.
+  The request schema uses the original CSV encodings, including the two
+  `Days:Policy-*` keys. Missing, unknown or invalid fields return HTTP 422.
+
+To run the original example from a Mac terminal:
+
+    curl -X POST http://127.0.0.1:8003/demo/predict
+
+Both routes return a model score from the frozen 1994 pipeline and
+`NOT_DEPLOYABLE` status. The demo is for synthetic inputs only. The demo checks the artifact
+fingerprint before loading and returns HTTP 503 if the local model is missing
+or fails the fingerprint check.
 
 ### 10. Automated Quality Assurance
 
@@ -137,9 +177,18 @@ The full check requires excluded local artifacts and may not pass on a fresh Git
 
 The original dataset, serialized models, individual predictions and local MLflow database are excluded from the repository.
 
-Full reproduction requires authorized access to the dataset and relevant local artifacts.
+Download the course dataset from the project section of the Session 1 HTML
+and save it as `data/raw/carclaims.csv`. Full reproduction also requires
+authorized access to the relevant local artifacts. The committed aggregate
+reports can be reviewed directly from a fresh clone. See the
+[reproducibility notes](docs/19_reproducibility_and_limits.md) for details.
 
-Potential feature leakage and scoring-time availability must be independently verified before any operational use.
+The [initial feature register](docs/feature_register.csv) records the
+original audit questions. The [feature timing decisions](docs/03_feature_timing_decisions.csv)
+and [research feature policy](docs/05_research_feature_policy.md) document the
+later exclusions and provisional assumptions at first notice of loss.
+Potential feature leakage and scoring-time availability must be independently
+verified before any operational use.
 
 The 1996 holdout must not be reused for model selection.
 
