@@ -1,0 +1,4 @@
+group,claims,recorded_frauds,claims_in_low_rate_months
+both,165,17,52
+classical_only,40,2,11
+mlp_only,40,2,11

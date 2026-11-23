@@ -19,6 +19,11 @@ The [locked 1996 test](docs/10_final_test_report.md) found zero recorded frauds
 among the 205 highest-ranked claims. That result supports the decision to
 keep FraudLens **NOT DEPLOYABLE**.
 
+The [monthly label audit](reports/24_label_audit.csv) verifies that 194 of the
+205 reviewed claims came from four months with very few recorded frauds. The
+[classical model and PyTorch MLP follow-up](docs/25_classical_mlp.md) compares
+revised candidates at the same review capacity and treats 1996 retrospectively.
+
 ### 1. Project Overview
 
 FraudLens investigates whether machine learning can help insurance companies prioritize potentially fraudulent claims under limited investigation budgets.

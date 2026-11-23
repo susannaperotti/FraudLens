@@ -1,0 +1,3 @@
+model,score_ks,score_psi,validation_threshold,validation_at_or_above_threshold,validation_review_budget
+xgboost_regularized,0.017594635,0.005736121365336959,0.1579146,260,260
+mlp_baseline,0.016197085,0.004118380668301193,0.12465362,266,260

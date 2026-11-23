@@ -1,0 +1,109 @@
+model,encoded_feature,mean_absolute_shap
+xgboost_regularized,cat__BasePolicy_Liability,1.5172042846679688
+xgboost_regularized,cat__Make_Accura,0.40744858980178833
+xgboost_regularized,cat__Make_VW,0.3455406725406647
+xgboost_regularized,cat__AgeOfVehicle_new,0.3360383212566376
+xgboost_regularized,cat__Make_Chevrolet,0.2337191104888916
+xgboost_regularized,"cat__VehiclePrice_40,000 to 59,000",0.22679705917835236
+xgboost_regularized,cat__VehicleCategory_Sport,0.15585587918758392
+xgboost_regularized,cat__BasePolicy_All Perils,0.1438983827829361
+xgboost_regularized,cat__AgeOfVehicle_more than 7,0.13876913487911224
+xgboost_regularized,cat__AccidentArea_Rural,0.12001761794090271
+xgboost_regularized,cat__BasePolicy_Collision,0.10686437785625458
+xgboost_regularized,cat__NumberOfCars_3 to 4,0.10372309386730194
+xgboost_regularized,cat__AgeOfVehicle_5 years,0.07043764740228653
+xgboost_regularized,"cat__VehiclePrice_30,000 to 39,000",0.06879991292953491
+xgboost_regularized,cat__Make_Honda,0.06440803408622742
+xgboost_regularized,"cat__VehiclePrice_20,000 to 29,000",0.051904093474149704
+xgboost_regularized,cat__Make_Toyota,0.05104629695415497
+xgboost_regularized,cat__Make_Ford,0.05080718174576759
+xgboost_regularized,cat__VehicleCategory_Sedan,0.0355580672621727
+xgboost_regularized,cat__VehicleCategory_Utility,0.034479930996894836
+xgboost_regularized,"cat__VehiclePrice_less than 20,000",0.03377290070056915
+xgboost_regularized,cat__AgeOfVehicle_7 years,0.031758520752191544
+xgboost_regularized,cat__AgeOfVehicle_6 years,0.026762856170535088
+xgboost_regularized,"cat__VehiclePrice_more than 69,000",0.023404018953442574
+xgboost_regularized,num__Deductible,0.022589614614844322
+xgboost_regularized,cat__Make_Mazda,0.02166418544948101
+xgboost_regularized,cat__Make_Pontiac,0.017560690641403198
+xgboost_regularized,cat__NumberOfCars_2 vehicles,0.005070200189948082
+xgboost_regularized,cat__NumberOfCars_1 vehicle,0.0048478576354682446
+xgboost_regularized,cat__AccidentArea_Urban,0.0005380953080020845
+xgboost_regularized,cat__Days:Policy-Accident_15 to 30,0.0
+xgboost_regularized,cat__Days:Policy-Accident_8 to 15,0.0
+xgboost_regularized,cat__Make_BMW,0.0
+xgboost_regularized,cat__Make_Dodge,0.0
+xgboost_regularized,cat__NumberOfCars_more than 8,0.0
+xgboost_regularized,cat__NumberOfCars_5 to 8,0.0
+xgboost_regularized,cat__Make_Jaguar,0.0
+xgboost_regularized,cat__Make_Saab,0.0
+xgboost_regularized,cat__Make_Porche,0.0
+xgboost_regularized,"cat__VehiclePrice_60,000 to 69,000",0.0
+xgboost_regularized,cat__Make_Mecedes,0.0
+xgboost_regularized,cat__Make_Nisson,0.0
+xgboost_regularized,cat__Days:Policy-Accident_1 to 7,0.0
+xgboost_regularized,cat__Make_Mercury,0.0
+xgboost_regularized,cat__AgeOfVehicle_4 years,0.0
+xgboost_regularized,cat__AgeOfVehicle_3 years,0.0
+xgboost_regularized,cat__AgeOfVehicle_2 years,0.0
+xgboost_regularized,cat__Make_Saturn,0.0
+xgboost_regularized,cat__Days:Policy-Claim_more than 30,0.0
+xgboost_regularized,cat__Days:Policy-Claim_8 to 15,0.0
+xgboost_regularized,cat__Days:Policy-Claim_15 to 30,0.0
+xgboost_regularized,cat__Days:Policy-Accident_none,0.0
+xgboost_regularized,cat__Days:Policy-Accident_more than 30,0.0
+xgboost_regularized,cat__Days:Policy-Claim_none,0.0
+mlp_baseline,cat__BasePolicy_Liability,0.013288592128333221
+mlp_baseline,"cat__VehiclePrice_20,000 to 29,000",0.010971613238439204
+mlp_baseline,cat__VehicleCategory_Sport,0.009759539813614992
+mlp_baseline,cat__AgeOfVehicle_more than 7,0.008959302359983212
+mlp_baseline,cat__AgeOfVehicle_7 years,0.007895951719575578
+mlp_baseline,cat__Make_Pontiac,0.006354506134158555
+mlp_baseline,cat__BasePolicy_Collision,0.0061202415022023615
+mlp_baseline,cat__AgeOfVehicle_6 years,0.0058064063104836805
+mlp_baseline,cat__BasePolicy_All Perils,0.005680952766121905
+mlp_baseline,cat__Make_Toyota,0.005425779776999207
+mlp_baseline,cat__Make_Mazda,0.0053749166625038924
+mlp_baseline,cat__Make_Honda,0.004836398036701439
+mlp_baseline,cat__AccidentArea_Urban,0.0044129043733107665
+mlp_baseline,"cat__VehiclePrice_30,000 to 39,000",0.0038528160519319954
+mlp_baseline,num__Deductible,0.0033946842685255584
+mlp_baseline,cat__VehicleCategory_Sedan,0.0024792768017505296
+mlp_baseline,cat__Make_Chevrolet,0.0018223350023731655
+mlp_baseline,cat__AgeOfVehicle_5 years,0.001665113726431855
+mlp_baseline,cat__NumberOfCars_1 vehicle,0.0016372588536341937
+mlp_baseline,"cat__VehiclePrice_less than 20,000",0.0014423020075611248
+mlp_baseline,cat__AgeOfVehicle_new,0.0013358591081651383
+mlp_baseline,"cat__VehiclePrice_more than 69,000",0.001065077033132411
+mlp_baseline,cat__Make_Ford,0.0009904543025882617
+mlp_baseline,cat__Make_Accura,0.0007083896241741883
+mlp_baseline,cat__Make_VW,0.0006784576608254156
+mlp_baseline,cat__NumberOfCars_2 vehicles,0.0005605281417899732
+mlp_baseline,cat__VehicleCategory_Utility,0.00048722425890446175
+mlp_baseline,cat__AccidentArea_Rural,0.0004292554782692193
+mlp_baseline,cat__Make_Dodge,0.00042882730426185844
+mlp_baseline,"cat__VehiclePrice_40,000 to 59,000",0.0003223688033671124
+mlp_baseline,cat__Make_Nisson,0.00012259323321472948
+mlp_baseline,cat__NumberOfCars_3 to 4,9.351918374989054e-05
+mlp_baseline,cat__AgeOfVehicle_4 years,8.713564187701195e-05
+mlp_baseline,"cat__VehiclePrice_60,000 to 69,000",7.256235565478164e-05
+mlp_baseline,cat__Make_Mercury,6.609975972082793e-05
+mlp_baseline,cat__Days:Policy-Claim_more than 30,6.364454873164505e-05
+mlp_baseline,cat__NumberOfCars_5 to 8,6.100501047967555e-05
+mlp_baseline,cat__Days:Policy-Accident_more than 30,5.9431087976236086e-05
+mlp_baseline,cat__AgeOfVehicle_2 years,5.438507648136692e-05
+mlp_baseline,cat__Days:Policy-Accident_15 to 30,5.366785389071538e-05
+mlp_baseline,cat__Days:Policy-Claim_15 to 30,4.291689627677897e-05
+mlp_baseline,cat__AgeOfVehicle_3 years,3.328282974734975e-05
+mlp_baseline,cat__Make_Jaguar,0.0
+mlp_baseline,cat__Days:Policy-Claim_none,0.0
+mlp_baseline,cat__Days:Policy-Claim_8 to 15,0.0
+mlp_baseline,cat__Make_Saab,0.0
+mlp_baseline,cat__Days:Policy-Accident_none,0.0
+mlp_baseline,cat__Days:Policy-Accident_8 to 15,0.0
+mlp_baseline,cat__Days:Policy-Accident_1 to 7,0.0
+mlp_baseline,cat__Make_Mecedes,0.0
+mlp_baseline,cat__NumberOfCars_more than 8,0.0
+mlp_baseline,cat__Make_Porche,0.0
+mlp_baseline,cat__Make_BMW,0.0
+mlp_baseline,cat__Make_Saturn,0.0

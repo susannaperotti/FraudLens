@@ -31,6 +31,21 @@
 
 These are possible explanations, not proof of a specific failure mechanism.
 
+## Follow-up monthly label audit
+
+The [monthly audit](../reports/24_label_audit.csv) reproduces the frozen score
+ranking. January, February, March and December 1996 account for 194 of 205
+reviewed claims (94.6%) and 1,240 of 4,083 total claims (30.4%). They contain
+three recorded frauds. The remaining eight months contain 210 recorded frauds
+across 2,843 claims. Within those eight months, the same frozen scores give
+AP 0.091, ROC-AUC 0.599 and 11 positives among 143 reviewed claims, close to
+the random-review expectation of 10.6.
+
+Very low recorded rates are consistent with changes in investigation or label
+capture. The dataset does not identify which individual claims were investigated,
+so investigation coverage and actual fraud prevalence remain unknown. The
+subset was defined after inspecting recorded outcomes.
+
 ## Scientific integrity safeguards
 - **Do not** retrain or reselect models against 1996 outcomes.
 - **Do not** adjust thresholds, switch to XGBoost, or reverse the risk score because of the test.
