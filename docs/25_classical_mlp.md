@@ -35,7 +35,8 @@ reload.
 - Classical diagnostics use expanding 1994 training windows and the next three
   months for evaluation. The model selection rule on 1995 maximizes recorded
   frauds found at 5% review capacity and breaks ties with AP. The same rule
-  chooses MLP checkpoints and the MLP configuration.
+  chooses the original MLP checkpoints and configuration. The AP checkpoint
+  experiment is a 1995-only sensitivity.
 - Compare both selected models at 100 claims and at the top 5%, rounding the
   review count up. The paired 95% bootstrap resamples whole accident months and
   recomputes the ranking from the same resampled claims for both models.
@@ -48,47 +49,77 @@ reload.
 
 ## MLP experiments
 
-The network has one hidden layer of 32 ReLU units and one output logit.
-Adam uses a learning rate of 0.001, batches of 128, up to 80 epochs and
-patience of 10. All three configurations use the same five seeds. Selection
-and final scoring use the average of the five checkpoint probabilities.
+One hidden layer of 32 ReLU units provides capacity for interactions among the
+encoded features while keeping the network small for 6,142 training claims
+and 409 recorded frauds. Adam uses a learning rate of 0.001 as a standard
+starting point and batches of 128, giving 48 updates per epoch and avoiding
+very small batches with few positives. These settings were held fixed across
+runs. The final linear unit emits one logit per claim. Binary cross-entropy
+with logits trains on those logits, and sigmoid converts them to scores.
+The weighted configuration multiplies the positive loss term by 5,733 / 409,
+about 14.0. All runs keep the natural class distribution and use the same five
+seeds. The original configurations train for at most 80 epochs with patience 10.
 
-| Observation | Hypothesis | Action |
-|---|---|---|
-| The sample is small and positives are rare | A small MLP can provide a reference at fixed review capacity | Train with unweighted BCE and no weight decay |
-| Positive rows contribute little to the unweighted loss | Upweighting may improve ranking, while changing probability calibration | Set `pos_weight` from the 1994 negative-to-positive ratio |
-| A network can fit historical patterns that do not generalize | Weight decay may improve 1995 ranking | Add Adam weight decay of 0.001 to the unweighted setup |
+Average precision (AP) summarizes the precision–recall curve across ranking
+thresholds and focuses attention on recorded positives in an imbalanced
+sample. Frauds in the top 5% measures the count the review team can find at
+its operating capacity. The 1995 budget is 260 claims and the 1996 budget is 205.
 
-See the [comparison metrics](../reports/25_classical_mlp_metrics.csv),
+### Experiment diary
+
+| Experiment | Observation | Hypothesis | Action | Result | Conclusion |
+|---|---|---|---|---|---|
+| Baseline | Seed 43 kept epoch 3, while validation loss fell from 0.219 there to 0.207 at epoch 13. Seed 42 kept epoch 79. | A small unweighted model can produce a useful reference ranking despite seed-to-seed variation. | Train without weighting or weight decay and checkpoint by top-5% count, breaking ties with AP. | The ensemble found 42 of the 1995 recorded frauds at 5% and reached AP 0.115. Members found 38–43. | Use this as the original ensemble reference and show member results alongside it. |
+| Weighted BCE | Seed 44's weighted training loss kept falling while validation loss rose after about epoch 11. | Giving rare positives more influence may improve the ranking at review capacity. | Set the positive loss weight to the 1994 negative-to-positive ratio. | Members found 34–45 and the ensemble found 37 with AP 0.111. Brier loss rose to 0.201 on the raw sigmoid scores. | The yield overlaps the baseline seed spread. The uncalibrated weighted scores had poorer probability accuracy on 1995. |
+| Weight decay | Seed 44 kept epoch 4 even as validation loss fell from 0.212 to 0.206 by epoch 14. | An L2 penalty may improve 1995 ranking by limiting weight growth. | Set Adam weight decay to 0.001 with unweighted BCE. | Members found 38–43 and the ensemble found 41 with AP 0.107. | The observed yield difference fits within seed variation. |
+| AP checkpoint sensitivity | Eight of the 15 original runs kept epochs 1–6 and stopped at epochs 11–16. Several still showed falling validation loss. | AP and longer patience may allow ranking improvements beyond the first top-260 plateau. | Re-run the same five unweighted seeds with validation AP and patience 20, holding other settings fixed. | Checkpoints changed from 79, 3, 11, 6, 4 to 78, 5, 65, 5, 76 in seed order. Member yield changed from 38–43 to 37–47. Ensemble yield rose from 42 to 51 and AP from 0.115 to 0.124 on 1995. | The two changes together affected checkpoint choice and improved the 1995 ensemble. This run cannot isolate the effect of patience or establish a gain on a new period. |
+
+The original ensemble counts of 42, 37 and 41 are within the observed
+seed-to-seed variability. The five seeds provide a descriptive spread and
+share the same validation claims. See the [executed notebook](../notebooks/25_classical_mlp.ipynb)
+for individual checkpoints, counts and curves.
+
+### Troubleshooting diary
+
+| Problem | Observation | Hypothesis | Action | Result | Conclusion |
+|---|---|---|---|---|---|
+| macOS OpenMP crash | The process crashed when running PyTorch and XGBoost together. | The native OpenMP runtimes were conflicting with multiple threads. | Set `OMP_NUM_THREADS=1` before importing either library. | The full pipeline completed, including the fresh-process reload. | Start the notebook kernel or script with the cap in place on macOS. |
+| Early stopping | The top-260 count is discrete and sensitive to a few rank swaps. Weighted seed 44 selected epoch 77 while validation loss rose from about 1.07 near epoch 11 to 1.17 at the checkpoint and 1.19 at the stop. | Capacity-based selection can retain a checkpoint with overfitting in the loss and can stop while BCE is improving. | Inspect each seed separately and run the AP checkpoint experiment described above. | AP and longer patience moved three of five baseline checkpoints to epoch 65 or later, and two still selected epoch 5. | Report rank and loss curves together. The weighted loss pattern indicates overfitting in BCE even though its capacity metric improved. |
+
+The [comparison metrics](../reports/25_classical_mlp_metrics.csv),
 [epoch logs](../reports/25_mlp_training_curves.csv) and
-[paired intervals](../reports/25_paired_bootstrap.csv). The notebook plots
-losses and ranking metrics. Training duration depends on the machine.
+[paired intervals](../reports/25_paired_bootstrap.csv) provide the reported values.
+MLflow records each MLP seed under `FraudLens MLP`, with settings, per-epoch
+metrics, a checkpoint and its fitted preprocessor. Run
+`uv run mlflow ui --backend-store-uri sqlite:///mlflow.db` from the repository root.
 
-### Experiment results
+## 1996 results and recommendation
 
-| Configuration | 1995 positives in top 260 | 1995 AP | 1995 Brier |
-|---|---:|---:|---:|
-| Unweighted baseline | 42 | 0.115 | 0.0531 |
-| Weighted loss | 37 | 0.111 | 0.2011 |
-| Weight decay | 41 | 0.107 | 0.0533 |
+| Model | Fit years | Frauds in first 100 | Frauds in first 205 | AP |
+|---|---|---:|---:|---:|
+| Original locked SVM | 1994 | — | 0 | 0.045 |
+| Single XGBoost | 1994 | 14 | 19 | 0.087 |
+| Five-seed MLP probability average | 1994 | 8 | 19 | 0.085 |
+| XGBoost post-hoc refit | 1994–1995 | 15 | 23 | 0.096 |
 
-The unweighted baseline led at the review capacity. Class weighting reduced
-top-5% yield and increased Brier loss. Weight decay also reduced yield in this
-experiment. The XGBoost calendar sensitivity reduced yield from 42 to 24 on
-1995. Adding `Fault` increased AP from 0.121 to 0.149 but reduced yield to 39.
+The single-seed MLP scores at 5% were 19, 16, 19, 19 and 18 for seeds
+42–46. Their top-100 counts were 11, 9, 10, 9 and 8. The comparison measures
+the two actual scoring recipes, one XGBoost and one five-seed average.
+It cannot isolate the effect of architecture from ensembling. The 1996
+follow-up and refit are retrospective because that year had already been
+examined during the locked SVM investigation. The refit uses the same
+XGBoost settings, fits preprocessing again on 1994–1995 and keeps 1996
+out of fitting.
 
-## Retrospective results on 1996
-
-| Model | Recorded frauds in first 100 | Recorded frauds in first 205 | Missed at 5% | Reviewed without recorded fraud at 5% |
-|---|---:|---:|---:|---:|
-| XGBoost | 14 | 19 | 194 | 186 |
-| Five-seed MLP ensemble | 8 | 19 | 194 | 186 |
-
-At 5% the paired interval for MLP minus XGBoost is −4 to +6 recorded frauds.
-The observed tie leaves no evidence of an MLP advantage at the primary
-capacity on this sample. The [retrospective diagnostics](../reports/25_retrospective_diagnostics.csv)
+**Recommend XGBoost for the research demo and next independent validation.**
+The primary 5% result ties at 19, with a paired 95% month-bootstrap interval
+of −4 to +6 frauds for MLP minus XGBoost. XGBoost finds 14 versus 8 at 100
+reviews and needs one fitted model to score a claim. The median baseline
+MLP run took about 0.23 s locally excluding MLflow overhead, so fitting cost
+is too small to drive the choice. The
+[retrospective diagnostics](../reports/25_retrospective_diagnostics.csv)
 show calibration bins and performance by accident month and base policy.
-All rates and metrics are relative to the recorded label.
+All results use recorded fraud labels.
 
 The [monthly monitoring simulation](../reports/25_monitoring_monthly.csv)
 compares each month's volume at a fixed 1995 score cutoff against a 5% review
