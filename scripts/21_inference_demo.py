@@ -1,29 +1,28 @@
-"""Local FastAPI demonstration of the frozen research pipeline on a synthetic claim."""
+"""Local FastAPI scoring with the 1994 XGBoost research model."""
+
+import os
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import hashlib
 import io
 import json
 from functools import lru_cache
 from pathlib import Path
+from time import perf_counter
 from typing import Annotated, Literal
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = ROOT / "models/08_selected_1994_trained_model.joblib"
-SIGNOFF = ROOT / "docs/09_pretest_integrity.json"
+MODEL = ROOT / "models/25_classical_research.joblib"
 
 SYNTHETIC_CLAIM = {
-    "WeekOfMonth": 2,
-    "DayOfWeek": "Monday",
     "Make": "Toyota",
     "AccidentArea": "Urban",
-    "DayOfWeekClaimed": "Wednesday",
-    "MonthClaimed": "Apr",
-    "WeekOfMonthClaimed": 2,
     "VehicleCategory": "Sport",
     "VehiclePrice": "20,000 to 29,000",
     "Deductible": 400,
@@ -34,25 +33,15 @@ SYNTHETIC_CLAIM = {
     "BasePolicy": "Collision",
 }
 
-Week = Annotated[int, Field(strict=True, ge=1, le=5)]
-Weekday = Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-
-
-class SyntheticClaim(BaseModel):
-    """Course CSV encodings for the frozen model's 15 features."""
+class Claim(BaseModel):
+    """The ten model inputs in course CSV encodings."""
 
     model_config = ConfigDict(extra="forbid", json_schema_extra={"example": SYNTHETIC_CLAIM})
 
-    WeekOfMonth: Week
-    DayOfWeek: Weekday
-    Make: Literal["Accura", "BMW", "Chevrolet", "Dodge", "Ford", "Honda", "Jaguar",
-                  "Mazda", "Mecedes", "Mercury", "Nisson", "Pontiac", "Porche",
+    Make: Literal["Accura", "BMW", "Chevrolet", "Dodge", "Ferrari", "Ford", "Honda",
+                  "Jaguar", "Lexus", "Mazda", "Mecedes", "Mercury", "Nisson", "Pontiac", "Porche",
                   "Saab", "Saturn", "Toyota", "VW"]
     AccidentArea: Literal["Rural", "Urban"]
-    DayOfWeekClaimed: Weekday | Literal["0"]
-    MonthClaimed: Literal["0", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    WeekOfMonthClaimed: Week
     VehicleCategory: Literal["Sedan", "Sport", "Utility"]
     VehiclePrice: Literal["less than 20,000", "20,000 to 29,000", "30,000 to 39,000",
                           "40,000 to 59,000", "60,000 to 69,000", "more than 69,000"]
@@ -79,52 +68,72 @@ class SyntheticClaim(BaseModel):
 app = FastAPI(title="FraudLens research inference demo")
 
 
-@lru_cache(maxsize=1)
-def load_frozen_pipeline():
-    signoff = json.loads(SIGNOFF.read_text())
-    artifact = MODEL.read_bytes()
-    if hashlib.sha256(artifact).hexdigest() != signoff["frozen_model_file_sha256"]:
-        raise ValueError("Unexpected model fingerprint")
-    pipeline = joblib.load(io.BytesIO(artifact))
-    if list(pipeline.feature_names_in_) != signoff["features"]:
-        raise ValueError("Pipeline feature schema differs from sign-off")
-    return pipeline, signoff
-
-
-def score_claim(claim: dict):
+@app.middleware("http")
+async def log_request(request: Request, call_next):
+    started = perf_counter()
+    status = 500
     try:
-        pipeline, signoff = load_frozen_pipeline()
-    except (OSError, ValueError) as exc:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        print(json.dumps({
+            "event": "http_request",
+            "method": request.method,
+            "route": getattr(request.scope.get("route"), "path", None),
+            "status": status,
+            "duration_ms": round((perf_counter() - started) * 1000, 3),
+            "model_version": getattr(request.state, "model_version", None),
+        }), flush=True)
+
+
+@lru_cache(maxsize=1)
+def load_pipeline():
+    artifact = MODEL.read_bytes()
+    bundle = joblib.load(io.BytesIO(artifact))
+    model = bundle["model"]
+    features = bundle["features"]
+    if (bundle["name"] != "xgboost_regularized"
+            or features != list(model.feature_names_in_)
+            or set(features) != set(SYNTHETIC_CLAIM)):
+        raise ValueError("Unexpected XGBoost model or feature schema")
+    return model, features, hashlib.sha256(artifact).hexdigest()
+
+
+def score_claim(claim: dict, request: Request):
+    try:
+        pipeline, features, version = load_pipeline()
+    except (OSError, ValueError, KeyError) as exc:
         raise HTTPException(
-            status_code=503, detail="The frozen local research model is unavailable."
+            status_code=503, detail="The local XGBoost research model is unavailable."
         ) from exc
 
-    if set(claim) != set(signoff["features"]):
-        raise HTTPException(status_code=503, detail="The demo schema differs from sign-off.")
-    frame = pd.DataFrame([claim], columns=signoff["features"])
+    frame = pd.DataFrame([claim], columns=features)
     fraud_index = list(pipeline.classes_).index(1)
+    score = float(pipeline.predict_proba(frame)[0, fraud_index])
+    request.state.model_version = version
     return {
         "status": "NOT_DEPLOYABLE",
-        "synthetic_claim": claim,
-        "model": signoff["selected_model"],
-        "training_year": signoff["training_year"],
-        "model_score": float(pipeline.predict_proba(frame)[0, fraud_index]),
+        "model": "xgboost_regularized",
+        "model_version": version,
+        "training_year": 1994,
+        "model_score": score,
     }
 
 
 @app.post("/demo/predict")
-def predict_synthetic_claim():
-    """Run the signed-off pipeline on the built-in synthetic example."""
-    return score_claim(SYNTHETIC_CLAIM)
+def predict_example(request: Request):
+    """Score the built-in example."""
+    return score_claim(SYNTHETIC_CLAIM, request)
 
 
 @app.post("/demo/score")
-def score_synthetic_claim(claim: SyntheticClaim):
-    """Score a caller-supplied synthetic claim for the academic demo."""
-    return score_claim(claim.model_dump(by_alias=True))
+def score_submitted_claim(claim: Claim, request: Request):
+    """Score a caller-supplied claim."""
+    return score_claim(claim.model_dump(by_alias=True), request)
 
 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8003)
+    uvicorn.run(app, host="127.0.0.1", port=8003, access_log=False)

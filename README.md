@@ -150,27 +150,22 @@ Open http://127.0.0.1:8002 in your browser.
 
 Stop the server using Control+C.
 
-For the separate FastAPI inference demo, place the original frozen model from
-an authorized handoff at `models/08_selected_1994_trained_model.joblib` and run:
+For the FastAPI inference demo, build the 1994 XGBoost research artifact
+from the authorized course CSV, then start the server:
 
-    uv run python scripts/21_inference_demo.py
+    OMP_NUM_THREADS=1 uv run --extra neural python scripts/25_classical_mlp.py
+    OMP_NUM_THREADS=1 uv run python scripts/21_inference_demo.py
 
-Open `http://127.0.0.1:8003/docs` to try the two routes:
+Swagger UI at http://127.0.0.1:8003/docs shows both routes.
+`POST /demo/predict` scores the built-in example. `POST /demo/score` accepts
+a supplied claim with the ten model features in the course CSV encodings.
+Missing, unknown or invalid fields return HTTP 422. Scores include the model
+version as a SHA-256 digest and carry `NOT_DEPLOYABLE` status. The server
+emits one JSON log line per request with route, status, duration and model
+version when a score was produced. Logs omit claim fields and scores.
 
-- `POST /demo/predict` scores the built-in synthetic example.
-- `POST /demo/score` accepts a synthetic claim with all 15 fields. In Swagger
-  UI, select **Try it out**, use or edit the example JSON and click **Execute**.
-  The request schema uses the original CSV encodings, including the two
-  `Days:Policy-*` keys. Missing, unknown or invalid fields return HTTP 422.
-
-To run the original example from a Mac terminal:
-
-    curl -X POST http://127.0.0.1:8003/demo/predict
-
-Both routes return a model score from the frozen 1994 pipeline and
-`NOT_DEPLOYABLE` status. The demo is for synthetic inputs only. The demo checks the artifact
-fingerprint before loading and returns HTTP 503 if the local model is missing
-or fails the fingerprint check.
+The [executed MLP notebook](notebooks/25_classical_mlp.ipynb) contains the
+training curves, experiment diary and comparison.
 
 ### 10. Automated Quality Assurance
 
