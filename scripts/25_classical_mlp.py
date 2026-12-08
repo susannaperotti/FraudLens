@@ -6,12 +6,14 @@ import math
 import os
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 # PyTorch and XGBoost can otherwise load conflicting OpenMP runtimes on macOS.
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import joblib
+import mlflow
 import numpy as np
 import pandas as pd
 import torch
@@ -63,8 +65,10 @@ def probability(model, features):
         return model(features).sigmoid().numpy()
 
 
-def train_network(train_x, train_y, valid_x, valid_y, seed, config):
-    weighted, decay = CONFIGS[config]
+def train_network(train_x, train_y, valid_x, valid_y, seed, config, log_epoch=None):
+    weighted, decay = CONFIGS["baseline" if config == "baseline_ap" else config]
+    use_ap = config == "baseline_ap"
+    patience_limit = 20 if use_ap else 10
     torch.manual_seed(seed)
     model = network(train_x.shape[1])
     targets = torch.as_tensor(train_y, dtype=torch.float32)
@@ -75,6 +79,7 @@ def train_network(train_x, train_y, valid_x, valid_y, seed, config):
     generator = torch.Generator().manual_seed(seed)
     history = []
     best = (-1, -1.0)
+    checkpoint_epoch = 0
     patience = 0
     for epoch in range(1, 81):
         model.train()
@@ -95,15 +100,24 @@ def train_network(train_x, train_y, valid_x, valid_y, seed, config):
             "validation_hits_at_5pct": key[0], "validation_ap": key[1],
             "validation_roc_auc": roc_auc_score(valid_y, scores),
         })
+        if log_epoch is not None:
+            log_epoch({name: value for name, value in history[-1].items()
+                       if name not in ("config", "seed", "epoch")}, step=epoch)
+        if use_ap:
+            key = (key[1],)
         if key > best:
             best = key
+            checkpoint_epoch = epoch
             checkpoint = {name: value.clone() for name, value in model.state_dict().items()}
             patience = 0
         else:
             patience += 1
-            if patience == 10:
+            if patience == patience_limit:
                 break
     model.load_state_dict(checkpoint)
+    history[checkpoint_epoch - 1]["checkpoint"] = True
+    for row in history:
+        row.setdefault("checkpoint", False)
     return model, history
 
 
@@ -293,25 +307,50 @@ def run():
     train_tensor, valid_tensor, test_tensor = [
         tensor(preprocessor, data) for data in (train_x, valid_x, test_x)
     ]
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{ROOT / 'mlflow.db'}"))
+    mlflow.set_experiment("FraudLens MLP")
     ensembles = {}
     history = []
     timings = []
-    for config in CONFIGS:
+    for config in (*CONFIGS, "baseline_ap"):
+        base = "baseline" if config == "baseline_ap" else config
+        weighted, decay = CONFIGS[base]
         ensembles[config] = []
         for seed in SEEDS:
-            started = perf_counter()
-            model, epochs = train_network(train_tensor, train_y, valid_tensor, valid_y, seed, config)
+            with mlflow.start_run(run_name=f"{config}-{seed}"):
+                mlflow.log_params({
+                    "config": config, "seed": seed, "hidden_units": 32, "learning_rate": 0.001,
+                    "batch_size": 128, "max_epochs": 80, "weight_decay": decay,
+                    "pos_weight": float((len(train_y) - train_y.sum()) / train_y.sum()) if weighted else 1,
+                    "optimizer": "Adam", "loss": "BCEWithLogitsLoss",
+                    "train_year": 1994, "validation_year": 1995,
+                    "patience": 20 if config == "baseline_ap" else 10,
+                    "checkpoint_metric": "AP" if config == "baseline_ap" else "top_5pct_then_AP",
+                })
+                started = perf_counter()
+                model, epochs = train_network(
+                    train_tensor, train_y, valid_tensor, valid_y, seed, config, mlflow.log_metrics,
+                )
+                elapsed = perf_counter() - started
+                selected = next(row for row in epochs if row["checkpoint"])
+                mlflow.log_metrics({"checkpoint_epoch": selected["epoch"],
+                                    "stop_epoch": len(epochs), "training_seconds": elapsed})
+                with TemporaryDirectory() as directory:
+                    model_path = os.path.join(directory, "checkpoint.pt")
+                    torch.save({"input_width": train_tensor.shape[1], "features": features,
+                                "weights": model.state_dict()}, model_path)
+                    joblib.dump(preprocessor, os.path.join(directory, "preprocessor.joblib"))
+                    mlflow.log_artifacts(directory)
             ensembles[config].append(model)
             history.extend(epochs)
-            timings.append({"config": config, "seed": seed,
-                            "training_seconds": perf_counter() - started})
+            timings.append({"config": config, "seed": seed, "training_seconds": elapsed})
 
     def ensemble(models, data):
         return np.mean([probability(model, data) for model in models], axis=0)
 
     mlp_validation = {config: ensemble(models, valid_tensor)
                       for config, models in ensembles.items()}
-    config = max(mlp_validation, key=lambda key: selection_key(valid_y, mlp_validation[key]))
+    config = max(CONFIGS, key=lambda key: selection_key(valid_y, mlp_validation[key]))
     classical_test = classical[name].predict_proba(test_x)[:, 1]
     mlp_test = ensemble(ensembles[config], test_tensor)
     partitions = {
@@ -330,16 +369,20 @@ def run():
     partitions["1996_higher_recorded_rate_sensitivity"] = (
         test_y[subset], {key: scores[subset] for key, scores in partitions["1996_retrospective"][1].items()}
     )
+    combined_x = pd.concat([train_x, valid_x])
+    refit = forward.candidates(combined_x)["xgboost_regularized"]
+    refit.fit(combined_x, np.concatenate([train_y, valid_y]))
+    partitions["1996_post_hoc_refit"] = (
+        test_y, {"xgboost_regularized_1994_1995": refit.predict_proba(test_x)[:, 1]},
+    )
     reports = ROOT / "reports"
     metrics = pd.DataFrame([
         row for partition, (labels, models) in partitions.items()
         for key, scores in models.items() for row in metric_rows(partition, key, labels, scores)
     ])
     metrics.to_csv(reports / "25_classical_mlp_metrics.csv", index=False)
-    curves = pd.DataFrame(history)
-    curves.merge(pd.DataFrame(timings), on=["config", "seed"]).to_csv(
-        reports / "25_mlp_training_curves.csv", index=False
-    )
+    curves = pd.DataFrame(history).merge(pd.DataFrame(timings), on=["config", "seed"])
+    curves.to_csv(reports / "25_mlp_training_curves.csv", index=False)
     pd.DataFrame(cv_rows).to_csv(reports / "25_classical_temporal_cv.csv", index=False)
     diagnostics(test, test_y, {name: classical_test, f"mlp_{config}": mlp_test}).to_csv(
         reports / "25_retrospective_diagnostics.csv", index=False
@@ -369,16 +412,18 @@ def run():
                 "weights": [model.state_dict() for model in ensembles[config]]},
                ROOT / "models/25_mlp_research.pt")
     joblib.dump(preprocessor, ROOT / "models/25_mlp_preprocessor.joblib")
-    reloaded = subprocess.check_output([sys.executable, __file__, "--reload-check"], text=True)
-    expected = np.vstack([classical_test[:8], mlp_test[:8]])
-    np.testing.assert_allclose(np.asarray(json.loads(reloaded)), expected,
-                               rtol=0, atol=1e-7)
+    assert_fresh_reload(np.vstack([classical_test[:8], mlp_test[:8]]))
     fingerprint = hashlib.sha256(artifact.read_bytes()).hexdigest()[:12]
     print(f"Selected {name} ({fingerprint}) and mlp_{config}")
     return metrics, curves
 
 
-def reload_check():
+def assert_fresh_reload(expected):
+    reloaded = subprocess.check_output([sys.executable, __file__, "--reload-check"], text=True)
+    np.testing.assert_allclose(json.loads(reloaded), expected, rtol=0, atol=1e-7)
+
+
+def reload_scores():
     torch.set_num_threads(1)
     claims, _ = audit.read_claims()
     sample = claims.loc[claims["Year"].eq(1996)].head(8)
@@ -392,11 +437,11 @@ def reload_check():
         model = network(checkpoint["input_width"])
         model.load_state_dict(weights)
         members.append(probability(model, features))
-    print(json.dumps([scores.tolist(), np.mean(members, axis=0).tolist()]))
+    return np.vstack([scores, np.mean(members, axis=0)])
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--reload-check"]:
-        reload_check()
+        print(json.dumps(reload_scores().tolist()))
     else:
         run()
