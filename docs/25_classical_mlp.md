@@ -72,7 +72,9 @@ its operating capacity. The 1995 budget is 260 claims and the 1996 budget is 205
 | Baseline | Seed 43 kept epoch 3, while validation loss fell from 0.219 there to 0.207 at epoch 13. Seed 42 kept epoch 79. | A small unweighted model can produce a useful reference ranking despite seed-to-seed variation. | Train without weighting or weight decay and checkpoint by top-5% count, breaking ties with AP. | The ensemble found 42 of the 1995 recorded frauds at 5% and reached AP 0.115. Members found 38–43. | Use this as the original ensemble reference and show member results alongside it. |
 | Weighted BCE | Seed 44's weighted training loss kept falling while validation loss rose after about epoch 11. | Giving rare positives more influence may improve the ranking at review capacity. | Set the positive loss weight to the 1994 negative-to-positive ratio. | Members found 34–45 and the ensemble found 37 with AP 0.111. Brier loss rose to 0.201 on the raw sigmoid scores. | The yield overlaps the baseline seed spread. The uncalibrated weighted scores had poorer probability accuracy on 1995. |
 | Weight decay | Seed 44 kept epoch 4 even as validation loss fell from 0.212 to 0.206 by epoch 14. | An L2 penalty may improve 1995 ranking by limiting weight growth. | Set Adam weight decay to 0.001 with unweighted BCE. | Members found 38–43 and the ensemble found 41 with AP 0.107. | The observed yield difference fits within seed variation. |
-| AP checkpoint sensitivity | Eight of the 15 original runs kept epochs 1–6 and stopped at epochs 11–16. Several still showed falling validation loss. | AP and longer patience may allow ranking improvements beyond the first top-260 plateau. | Re-run the same five unweighted seeds with validation AP and patience 20, holding other settings fixed. | Checkpoints changed from 79, 3, 11, 6, 4 to 78, 5, 65, 5, 76 in seed order. Member yield changed from 38–43 to 37–47. Ensemble yield rose from 42 to 51 and AP from 0.115 to 0.124 on 1995. | The two changes together affected checkpoint choice and improved the 1995 ensemble. This run cannot isolate the effect of patience or establish a gain on a new period. |
+| AP checkpoint sensitivity | Eight of the 15 original runs kept epochs 1–6 and stopped at epochs 11–16. Several still showed falling validation loss. | AP and longer patience may allow ranking improvements beyond the first top-260 plateau. | Re-run the same five unweighted seeds with validation AP and patience 20, holding other settings fixed. | Checkpoints changed from 79, 3, 11, 6, 4 to 78, 5, 65, 5, 76 in seed order. Member yield changed from 38–43 to 37–47. Ensemble yield rose from 42 to 51 and AP from 0.115 to 0.124 on 1995. | The checkpoint metric and patience changed together, so their individual effects are unknown. Seeds 42, 44 and 46 reached the 80-epoch cap before patience expired, with late AP fluctuations. A higher cap could affect checkpoint choice. |
+
+The baseline remains the final MLP because using the AP result to switch checkpoint rules would tune that rule on the same 1995 claims used for selection.
 
 The original ensemble counts of 42, 37 and 41 are within the observed
 seed-to-seed variability. The five seeds provide a descriptive spread and
@@ -90,7 +92,11 @@ The [comparison metrics](../reports/25_classical_mlp_metrics.csv),
 [epoch logs](../reports/25_mlp_training_curves.csv) and
 [paired intervals](../reports/25_paired_bootstrap.csv) provide the reported values.
 MLflow records each MLP seed under `FraudLens MLP`, with settings, per-epoch
-metrics, a checkpoint and its fitted preprocessor. Run
+metrics, a checkpoint and its fitted preprocessor. The separate
+`FraudLens Classical` experiment logs the temporal folds, 1995 candidates,
+calendar and fault sensitivities, dummy baseline and post-hoc refit. Each run
+stores the fit and evaluation periods, features, estimator parameters,
+ranking and probability metrics, and fitted pipeline. Run
 `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db` from the repository root.
 
 ## 1996 results and recommendation
@@ -111,7 +117,7 @@ examined during the locked SVM investigation. The refit uses the same
 XGBoost settings, fits preprocessing again on 1994–1995 and keeps 1996
 out of fitting.
 
-**Recommend XGBoost for the research demo and next independent validation.**
+**Use the 1994-only XGBoost served by the API for the next independent validation.** We selected it on held-out 1995 claims and can evaluate the same fitted model on a new period. The refit’s 23 versus 19 at 5% is a retrospective result on the already-examined 1996 claims.
 The primary 5% result ties at 19, with a paired 95% month-bootstrap interval
 of −4 to +6 frauds for MLP minus XGBoost. XGBoost finds 14 versus 8 at 100
 reviews and needs one fitted model to score a claim. The median baseline

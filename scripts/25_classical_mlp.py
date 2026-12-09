@@ -270,6 +270,38 @@ def paired_bootstrap(labels, classical, neural, months):
     return pd.DataFrame({"capacity": ["100", "5%"], "low": limits[0], "high": limits[1]})
 
 
+def fit_classical(model, name, train_x, train_y, eval_x, eval_y, fit_period, partition):
+    estimator = model.steps[-1][1] if hasattr(model, "steps") else model
+    with mlflow.start_run(run_name=f"{name} · {partition}"):
+        mlflow.log_params({
+            "model": name,
+            "estimator": type(estimator).__name__,
+            "fit_period": fit_period,
+            "evaluation_partition": partition,
+            "features": json.dumps(list(train_x.columns)),
+            "training_claims": len(train_y),
+            "training_frauds": int(train_y.sum()),
+            **{f"estimator.{key}": value
+               for key, value in estimator.get_params(deep=False).items()},
+        })
+        started = perf_counter()
+        model.fit(train_x, train_y)
+        mlflow.log_metric("training_seconds", perf_counter() - started)
+        scores = model.predict_proba(eval_x)[:, 1]
+        top_100, top_5pct = metric_rows(partition, name, eval_y, scores)
+        mlflow.log_metrics({
+            "ap": top_5pct["ap"], "roc_auc": top_5pct["roc_auc"], "brier": top_5pct["brier"],
+            "frauds_at_100": top_100["found"], "frauds_at_5pct": top_5pct["found"],
+            "reviewed_at_5pct": top_5pct["reviewed"], "evaluation_claims": len(eval_y),
+            "evaluation_frauds": int(eval_y.sum()),
+        })
+        with TemporaryDirectory() as directory:
+            path = os.path.join(directory, "pipeline.joblib")
+            joblib.dump(model, path)
+            mlflow.log_artifact(path)
+    return scores
+
+
 def run():
     torch.set_num_threads(1)
     claims, freeze = audit.read_claims()
@@ -280,34 +312,49 @@ def run():
 
     candidates = forward.candidates(train_x)
     classical = {name: candidates[name] for name in ("logreg_standard", "xgboost_regularized")}
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{ROOT / 'mlflow.db'}"))
+    mlflow.set_experiment("FraudLens Classical")
     cv_rows = []
+    validation_scores = {}
+    months = train["Month"].map({month: i for i, month in enumerate(audit.MONTHS)})
     for name, model in classical.items():
-        months = train["Month"].map({month: i for i, month in enumerate(audit.MONTHS)})
         for start in (3, 6, 9):
             fit = months < start
             evaluate = (months >= start) & (months < start + 3)
-            model.fit(train_x.loc[fit], train_y[fit])
-            scores = model.predict_proba(train_x.loc[evaluate])[:, 1]
-            cv_rows.extend(metric_rows(f"1994_months_{start + 1}_{start + 3}", name,
-                                       train_y[evaluate], scores))
-        model.fit(train_x, train_y)
-    validation_scores = {name: model.predict_proba(valid_x)[:, 1]
-                         for name, model in classical.items()}
+            partition = f"1994_months_{start + 1}_{start + 3}"
+            scores = fit_classical(model, name, train_x.loc[fit], train_y[fit],
+                                   train_x.loc[evaluate], train_y[evaluate],
+                                   f"1994_months_1_{start}", partition)
+            cv_rows.extend(metric_rows(partition, name, train_y[evaluate], scores))
+        validation_scores[name] = fit_classical(
+            model, name, train_x, train_y, valid_x, valid_y, "1994", "1995_selection",
+        )
     for variant, columns in {
         "xgboost_with_calendar": freeze["features"],
         "xgboost_with_fault": [*features, "Fault"],
     }.items():
         sensitivity = forward.candidates(train[columns])["xgboost_regularized"]
-        sensitivity.fit(train[columns], train_y)
-        validation_scores[variant] = sensitivity.predict_proba(valid[columns])[:, 1]
+        validation_scores[variant] = fit_classical(
+            sensitivity, variant, train[columns], train_y, valid[columns], valid_y,
+            "1994", "1995_sensitivity",
+        )
     name = max(classical, key=lambda key: selection_key(valid_y, validation_scores[key]))
-    baseline = DummyClassifier(strategy="prior").fit(train_x, train_y)
+    baseline = DummyClassifier(strategy="prior")
+    dummy_validation = fit_classical(
+        baseline, "dummy_prior", train_x, train_y, valid_x, valid_y, "1994", "1995_selection",
+    )
+    combined_x = pd.concat([train_x, valid_x])
+    refit = forward.candidates(combined_x)["xgboost_regularized"]
+    refit_name = "xgboost_regularized_1994_1995"
+    refit_scores = fit_classical(
+        refit, refit_name, combined_x, np.concatenate([train_y, valid_y]), test_x, test_y,
+        "1994–1995", "1996_post_hoc_refit",
+    )
 
     preprocessor = forward.preprocess(train_x).fit(train_x)
     train_tensor, valid_tensor, test_tensor = [
         tensor(preprocessor, data) for data in (train_x, valid_x, test_x)
     ]
-    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{ROOT / 'mlflow.db'}"))
     mlflow.set_experiment("FraudLens MLP")
     ensembles = {}
     history = []
@@ -355,7 +402,7 @@ def run():
     mlp_test = ensemble(ensembles[config], test_tensor)
     partitions = {
         "1995_selection": (valid_y, {
-            **validation_scores, "dummy_prior": baseline.predict_proba(valid_x)[:, 1],
+            **validation_scores, "dummy_prior": dummy_validation,
             **{f"mlp_{key}": scores for key, scores in mlp_validation.items()},
         }),
         "1996_retrospective": (test_y, {
@@ -369,12 +416,7 @@ def run():
     partitions["1996_higher_recorded_rate_sensitivity"] = (
         test_y[subset], {key: scores[subset] for key, scores in partitions["1996_retrospective"][1].items()}
     )
-    combined_x = pd.concat([train_x, valid_x])
-    refit = forward.candidates(combined_x)["xgboost_regularized"]
-    refit.fit(combined_x, np.concatenate([train_y, valid_y]))
-    partitions["1996_post_hoc_refit"] = (
-        test_y, {"xgboost_regularized_1994_1995": refit.predict_proba(test_x)[:, 1]},
-    )
+    partitions["1996_post_hoc_refit"] = (test_y, {refit_name: refit_scores})
     reports = ROOT / "reports"
     metrics = pd.DataFrame([
         row for partition, (labels, models) in partitions.items()
