@@ -161,8 +161,9 @@ Swagger UI at http://127.0.0.1:8003/docs shows both routes.
 a supplied claim with the ten model features in the course CSV encodings.
 Missing, unknown or invalid fields return HTTP 422. Scores include the model
 version as a SHA-256 digest and carry `NOT_DEPLOYABLE` status. The server
-emits one JSON log line per request with route, status, duration and model
-version when a score was produced. Logs omit claim fields and scores.
+emits one JSON log line per request with request ID, route, status, duration
+and model version when a score was produced. The response includes the same
+ID in the `X-Request-ID` header. Logs omit claim fields and scores.
 
 The [executed MLP notebook](notebooks/25_classical_mlp.ipynb) contains the
 training curves, experiment diary and comparison.

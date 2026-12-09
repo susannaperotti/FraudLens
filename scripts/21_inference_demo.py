@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from time import perf_counter
 from typing import Annotated, Literal
+from uuid import uuid4
 
 import joblib
 import pandas as pd
@@ -70,15 +71,18 @@ app = FastAPI(title="FraudLens research inference demo")
 
 @app.middleware("http")
 async def log_request(request: Request, call_next):
+    request_id = str(uuid4())
     started = perf_counter()
     status = 500
     try:
         response = await call_next(request)
         status = response.status_code
+        response.headers["X-Request-ID"] = request_id
         return response
     finally:
         print(json.dumps({
             "event": "http_request",
+            "request_id": request_id,
             "method": request.method,
             "route": getattr(request.scope.get("route"), "path", None),
             "status": status,
